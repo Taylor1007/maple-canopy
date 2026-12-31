@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>枫穹 · Maple Canopy</title>
+<meta name="description" content="仰望红枫，等一阵风。A quiet WebGL maple canopy with drifting leaves and autumn light.">
+<style>/* style */</style>
+</head>
+<body data-mode="@mode" class="scenic">
+<div id="landscape" aria-hidden="true">
+  <img id="forest" src="@forest" alt=""><img id="botanical" src="@leaf" hidden alt="">
+  <canvas id="canopy" hidden></canvas>
+</div>
+<div id="scrim"></div>
+<div id="mist"></div>
+<div id="ui">
+<header>
+  <div class="row brand">
+    <button id="panel" aria-label="展开侧边栏" title="侧边栏" data-icon="panel"></button>
+    <span class="rule"></span>
+    <div class="logo" data-icon="codex"></div><strong>Codex</strong>
+    <button id="fresh" title="新对话" aria-label="新对话" data-icon="new"></button>
+  </div>
+  <div class="row glass controls">
+    <button id="appearance" title="切换深浅色" aria-label="切换深浅色" data-icon="moon"></button>
+    <button id="pause" title="暂停" aria-label="暂停" data-icon="pause"></button>
+    <button id="tune" title="背景设置" aria-label="背景设置" data-icon="tune"></button>
+  </div>
+</header>
+<main>
+  <div id="stream" hidden><div id="history" role="log" aria-live="polite"></div></div>
+  <div id="dock">
+    <h1>今天想做点什么？</h1>
+    <form id="composer">
+      <textarea rows="1" aria-label="预览消息" id="prompt" placeholder="给 Codex 一个任务…" maxlength="5000"></textarea>
+      <div class="row actions">
+        <button type="button" id="example" data-icon="chat" title="查看示例对话">示例对话</button>
+        <span class="spacer"></span>
+        <span class="hint" title="仅在本地预览消息排版，不会发送到 Codex">本地预览</span>
+        <button id="submit" type="submit" aria-label="预览发送" data-icon="up" disabled></button>
+      </div>
+    </form>
+  </div>
+</main>
+<footer>
+  <div class="row signature">
+    <svg class="maple" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42L24 31M24 31Q19 34 12 36L17 30L3 27L13 24L5 10L19 20L24 2L28 20L43 10L35 24L45 27L31 30L37 36L24 31Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <span>枫穹</span><i></i><small>CANOPY</small>
+  </div>
+  <div class="row ambient">
+    <button id="wind" class="glass" data-icon="wind" title="吹阵风 (W)">吹阵风</button>
+    <button id="zen" title="只看风景 (F)" aria-label="只看风景" data-icon="expand"></button>
+  </div>
+</footer>
+</div>
+<button id="exit" class="glass" title="返回预览 (Esc)" aria-label="返回预览" data-icon="shrink" hidden></button>
+<nav id="toolbar" class="glass" aria-label="壁纸控制">
+  <button id="gust" title="吹阵风 · Wind (W)" aria-label="吹阵风" data-icon="wind"></button>
+  <button id="motion" title="暂停 · Pause (Space)" aria-label="暂停" data-icon="pause"></button>
+  <button id="options" title="设置 · Settings" aria-label="背景设置" data-icon="tune"></button>
+  <button id="full" title="全屏 · Fullscreen (F)" aria-label="全屏" data-icon="expand"></button>
+  <a id="download" title="下载离线 HTML · Download" aria-label="下载离线壁纸" href="https://github.com/Taylor1007/maple-canopy/releases/latest/download/Maple-Canopy.html" data-icon="download"></a>
+</nav>
+<dialog id="settings">
+  <div class="row heading"><b>背景设置</b><button data-icon="close" aria-label="关闭"></button></div>
+  <label for="fps">动画</label>
+  <div id="fps" class="row">
+    <button value="0">静态</button><button value="15">节能</button><button value="30">标准</button><button value="60">流畅</button>
+  </div>
+  <small id="rate"></small>
+  <label for="breeze">风力<output></output></label>
+  <input type="range" min="0" max="180" id="breeze">
+  <label for="sunlight">柔光<output></output></label>
+  <input type="range" min="0" max="180" id="sunlight">
+  <hr>
+  <div class="row"><button id="palette" data-icon="copy">复制 Codex 配色</button><a class="switch" id="switch" href="#demo">界面预览</a><span class="spacer"></span><button id="reset">恢复默认</button></div>
+  <p class="demo-note">界面仅作演示，不连接 Codex。复制的配色不包含动态背景。</p>
+  <p class="scenic-note">按 W 吹阵风，空格暂停或播放。<a href="https://github.com/Taylor1007/maple-canopy" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+  <textarea id="themeText" readonly hidden aria-label="配色代码"></textarea>
+</dialog>
+<dialog id="drawer">
+  <div class="row heading"><b>本地预览</b><button data-icon="close" aria-label="关闭"></button></div>
+  <button class="nav" data-icon="new" id="newChat">新对话</button>
+  <button class="nav" data-icon="chat" id="showChat">查看示例对话</button>
+  <hr>
+  <small>最近的预览</small>
+  <div id="recents"></div>
+  <p>消息仅保留在当前页面，刷新后清空。此预览未连接 Codex 服务。</p>
+</dialog>
+<script>
+'use strict';
+/* scripts */
+</script>
+</body>
+</html>

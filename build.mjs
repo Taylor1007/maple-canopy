@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+const source = file => readFileSync('src/'+file, 'utf8').replaceAll('\r\n','\n')
+const png = file => 'data:image/png;base64,'+readFileSync('src/assets/'+file+'.png').toString('base64')
+const template = source('view.html')
+  .replace('/* style */', () => source('view.css'))
+  .replace('/* scripts */', () => ['scene.js','renderer.js','view.js'].map(source).join('\n'))
+  .replace('@forest', () => png('crown'))
+  .replace('@leaf', () => png('leaf'))
+writeFileSync('index.html', template.replace('@mode','web'))
+mkdirSync('dist/lively',{recursive:true})
+writeFileSync('dist/Maple-Canopy.html',template.replace('@mode','offline'))
+writeFileSync('dist/lively/index.html',template.replace('@mode','desktop'))
+copyFileSync('LivelyInfo.json','dist/lively/LivelyInfo.json')
+copyFileSync('preview.jpg','dist/lively/thumbnail.jpg')
